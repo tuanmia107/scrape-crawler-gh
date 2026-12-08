@@ -1,0 +1,49 @@
+name: Crawl Session
+
+on:
+  workflow_dispatch:
+    inputs:
+      session_id:
+        description: "Crawl session ID stored on MinIO"
+        required: true
+        type: string
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Checkout bootstrap
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache pip & CloakBrowser binaries
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/cloakbrowser
+            ~/.cache/ms-playwright
+          key: ${{ runner.os }}-cloakbrowser-0.6.5-py311
+
+      - name: Install dependencies & run session worker
+        env:
+          SESSION_ID: ${{ inputs.session_id }}
+          MINIO_ENDPOINT: ${{ secrets.MINIO_ENDPOINT }}
+          MINIO_ACCESS_KEY: ${{ secrets.MINIO_ACCESS_KEY }}
+          MINIO_SECRET_KEY: ${{ secrets.MINIO_SECRET_KEY }}
+          MINIO_BUCKET: ${{ secrets.MINIO_BUCKET }}
+          MINIO_GH_PREFIX: ${{ secrets.MINIO_GH_PREFIX }}
+          GH_BUNDLE_SECRET: ${{ secrets.GH_BUNDLE_SECRET }}
+          GH_PAT_DISPATCH: ${{ secrets.GH_PAT_DISPATCH }}
+          GH_REPO: ${{ github.repository }}
+          GH_BRANCH: ${{ github.ref_name }}
+          GH_RUN_ID: ${{ github.run_id }}
+          GH_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PYTHONUNBUFFERED: "1"
+          PYTHONUTF8: "1"
+        run: python gh_bootstrap.py

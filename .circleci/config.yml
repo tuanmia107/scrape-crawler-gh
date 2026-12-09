@@ -1,0 +1,38 @@
+version: 2.1
+
+parameters:
+  session_id:
+    type: string
+    default: ""
+
+jobs:
+  crawl:
+    docker:
+      - image: cimg/python:3.11-browsers
+    resource_class: medium
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - cc-crawler-v1-{{ checksum "cc_bootstrap.py" }}
+            - cc-crawler-v1-
+      - run:
+          name: Run crawl session
+          no_output_timeout: 45m
+          environment:
+            SESSION_ID: << pipeline.parameters.session_id >>
+            PYTHONUNBUFFERED: "1"
+            PYTHONUTF8: "1"
+          command: python cc_bootstrap.py
+      - save_cache:
+          key: cc-crawler-v1-{{ checksum "cc_bootstrap.py" }}
+          paths:
+            - ~/.cache/pip
+            - ~/.cache/cloakbrowser
+            - ~/.cache/ms-playwright
+
+workflows:
+  crawl-workflow:
+    when: << pipeline.parameters.session_id >>
+    jobs:
+      - crawl

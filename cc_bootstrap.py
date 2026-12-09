@@ -106,8 +106,18 @@ def main() -> int:
     try:
         _run_cmd([
             sys.executable, "-m", "pip", "install", "-q",
-            "boto3", "requests", "curl_cffi", "beautifulsoup4", "lxml", "cloakbrowser",
+            "cloakbrowser[geoip]==0.6.5",
+            "playwright==1.62.0",
+            "playwright-stealth==2.0.3",
+            "curl-cffi==0.16.3",
+            "boto3>=1.34",
+            "requests>=2.31",
+            "beautifulsoup4>=4.12",
+            "lxml",
+            "ddddocr>=1.5",
+            "pynacl>=1.5",
         ])
+        _run_cmd([sys.executable, "-c", "import cloakbrowser; cloakbrowser.ensure_binary()"])
         bundle_path = Path("cc_code_bundle.enc")
         if not bundle_path.is_file():
             bundle_path = Path("code_bundle.enc")

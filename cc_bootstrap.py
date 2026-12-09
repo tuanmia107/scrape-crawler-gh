@@ -106,7 +106,7 @@ def main() -> int:
     try:
         _run_cmd([
             sys.executable, "-m", "pip", "install", "-q",
-            "boto3", "curl_cffi", "beautifulsoup4", "lxml", "cloakbrowser",
+            "boto3", "requests", "curl_cffi", "beautifulsoup4", "lxml", "cloakbrowser",
         ])
         bundle_path = Path("cc_code_bundle.enc")
         if not bundle_path.is_file():
